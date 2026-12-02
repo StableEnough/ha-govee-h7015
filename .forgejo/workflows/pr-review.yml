@@ -1,0 +1,33 @@
+name: pr-review
+# Advisory review of every PR by review-bot, on Tiel on the Mac (oMLX). Copy of
+# StableEnough/homelab config/forgejo/pr-review.yml; the review script itself is fetched from homelab `main` on
+# each run, so a fix there reaches every repo and a PR here cannot change it. pull_request_target runs this file
+# from the BASE branch, and the PR's files are read only as data over the API.
+# Needs: review-bot as a write collaborator on this repo, and the REVIEW_BOT_TOKEN + OMLX_API_KEY Actions
+# secrets (user level on StableEnough, so set once). Optional: a REVIEW.md with repo rules (see homelab's).
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:  # no PR: re-review open PRs whose review is missing, failed or stale
+    - cron: "40 5 * * *"
+
+jobs:
+  review:
+    runs-on: review  # own runner instance: this job waits minutes on the Mac and must not block CI
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+      - name: Review the PR
+        env:
+          FORGEJO_URL: https://forgejo.eborn.me
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BOT_TOKEN: ${{ secrets.REVIEW_BOT_TOKEN }}
+          OMLX_API_KEY: ${{ secrets.OMLX_API_KEY }}
+          OMLX_URL: https://omlx.eborn.me/v1
+          OMLX_MODEL: Tiel-Coder-35B-A3B-MLX-oQ4e
+        run: |
+          curl -fsS -H "Authorization: token $BOT_TOKEN" -o /tmp/pr_review.py \
+            "$FORGEJO_URL/api/v1/repos/StableEnough/homelab/raw/scripts/pr_review.py?ref=main"
+          python3 /tmp/pr_review.py
