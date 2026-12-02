@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "platformCommit": "enabled",
+  "timezone": "America/Denver",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "packageRules": [
+    {
+      "description": "Automerge minor/patch/digest once every check on the PR is green (Renovate merges it itself, so it does not depend on branch protection); majors stay manual",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "description": "The Forgejo runner cannot run node24 actions (checkout v7 failed CI in switcharr-go and appledb-client); hold action majors",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
