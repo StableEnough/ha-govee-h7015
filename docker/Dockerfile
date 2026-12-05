@@ -2,7 +2,7 @@
 # Docker image for the Govee H7015 MQTT bridge (uses uv).
 # =============================================================================
 
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 # BlueZ is required by bleak for BLE access on Linux.
 RUN apt-get update && apt-get install -y --no-install-recommends \
