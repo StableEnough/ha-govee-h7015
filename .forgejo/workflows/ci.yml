@@ -141,7 +141,7 @@ jobs:
                       archive.write(path)
           PY
       - name: Publish Forgejo release
-        uses: https://code.forgejo.org/actions/forgejo-release@v2.7.2
+        uses: https://code.forgejo.org/actions/forgejo-release@v2.13.4
         with:
           url: ${{ forgejo.server_url }}
           repo: ${{ forgejo.repository }}
